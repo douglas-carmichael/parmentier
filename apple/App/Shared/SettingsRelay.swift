@@ -1,5 +1,12 @@
 import Foundation
 import Network
+import PCore
+
+struct SyncedSettings: Codable, Equatable {
+    var tileOrder: [TileKind]
+    var language: AppLanguage
+    var showSeconds: Bool
+}
 
 private let bonjourType = "_parmentier-cfg._tcp"
 
@@ -9,7 +16,7 @@ final class SettingsRelayServer: @unchecked Sendable {
     private let queue = DispatchQueue(label: "parmentier.settings.server")
     private var connections: [NWConnection] = []
     private var currentPayload = Data()
-    var onTileOrderReceived: @Sendable ([TileKind]) -> Void = { _ in }
+    var onSettingsReceived: @Sendable (SyncedSettings) -> Void = { _ in }
 
     func start() {
         guard let listener = try? NWListener(using: .tcp) else { return }
@@ -29,8 +36,8 @@ final class SettingsRelayServer: @unchecked Sendable {
         listener = nil
     }
 
-    func publish(_ tileOrder: [TileKind]) {
-        currentPayload = (try? JSONEncoder().encode(tileOrder)) ?? Data()
+    func publish(_ synced: SyncedSettings) {
+        currentPayload = (try? JSONEncoder().encode(synced)) ?? Data()
         broadcastToAll()
     }
 
@@ -55,9 +62,8 @@ final class SettingsRelayServer: @unchecked Sendable {
             guard length > 0, length < 4096 else { return }
             conn.receive(minimumIncompleteLength: length, maximumLength: length) { [weak self] data, _, _, error in
                 guard let self, let data, error == nil else { return }
-                if let order = try? JSONDecoder().decode([TileKind].self, from: data),
-                   order.count == TileKind.allCases.count {
-                    self.onTileOrderReceived(order)
+                if let synced = try? JSONDecoder().decode(SyncedSettings.self, from: data) {
+                    self.onSettingsReceived(synced)
                 }
                 self.startReading(conn)
             }
@@ -89,7 +95,7 @@ final class SettingsRelayClient: @unchecked Sendable {
     private var connection: NWConnection?
     private var lastEndpoint: NWEndpoint?
     private let queue = DispatchQueue(label: "parmentier.settings.client")
-    var onTileOrderReceived: @Sendable ([TileKind]) -> Void = { _ in }
+    var onSettingsReceived: @Sendable (SyncedSettings) -> Void = { _ in }
 
     func start() {
         let browser = NWBrowser(for: .bonjour(type: bonjourType, domain: nil), using: .tcp)
@@ -107,8 +113,8 @@ final class SettingsRelayClient: @unchecked Sendable {
         connection?.cancel()
     }
 
-    func publish(_ tileOrder: [TileKind]) {
-        guard let conn = connection, let data = try? JSONEncoder().encode(tileOrder) else { return }
+    func publish(_ synced: SyncedSettings) {
+        guard let conn = connection, let data = try? JSONEncoder().encode(synced) else { return }
         var length = UInt32(data.count).bigEndian
         var frame = Data(bytes: &length, count: 4)
         frame.append(data)
@@ -143,9 +149,8 @@ final class SettingsRelayClient: @unchecked Sendable {
             guard length > 0, length < 4096 else { return }
             conn.receive(minimumIncompleteLength: length, maximumLength: length) { [weak self] data, _, _, error in
                 guard let self, let data, error == nil else { return }
-                if let order = try? JSONDecoder().decode([TileKind].self, from: data),
-                   order.count == TileKind.allCases.count {
-                    self.onTileOrderReceived(order)
+                if let synced = try? JSONDecoder().decode(SyncedSettings.self, from: data) {
+                    self.onSettingsReceived(synced)
                 }
                 self.startReading(conn)
             }

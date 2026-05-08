@@ -30,6 +30,7 @@ public final class AppEnvironment: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
     private var refreshTimer: Timer?
     private var clockTimer: Timer?
+    private var isApplyingRemoteSettings = false
     private let weatherProvider: any WeatherProviding
     private let calendarProvider: any CalendarProviding
     private let homeworkProvider: any HomeworkProviding
@@ -73,22 +74,16 @@ public final class AppEnvironment: ObservableObject {
             relayServer = server
         }
         let relay = SettingsRelayServer()
-        relay.onTileOrderReceived = { [weak self] order in
-            Task { @MainActor in
-                guard order != self?.settings.tileOrder else { return }
-                self?.settings.tileOrder = order
-            }
+        relay.onSettingsReceived = { [weak self] synced in
+            Task { @MainActor in self?.applySyncedSettings(synced) }
         }
         relay.start()
-        relay.publish(settings.tileOrder)
+        relay.publish(currentSyncedSettings)
         settingsRelay = relay
         #else
         let client = SettingsRelayClient()
-        client.onTileOrderReceived = { [weak self] order in
-            Task { @MainActor in
-                guard order != self?.settings.tileOrder else { return }
-                self?.settings.tileOrder = order
-            }
+        client.onSettingsReceived = { [weak self] synced in
+            Task { @MainActor in self?.applySyncedSettings(synced) }
         }
         client.start()
         settingsClient = client
@@ -135,11 +130,34 @@ public final class AppEnvironment: ObservableObject {
         center.language = settings.language
         let code = settings.language == .french ? "fr" : "en"
         UserDefaults.standard.set([code], forKey: "AppleLanguages")
-        #if os(macOS)
-        settingsRelay?.publish(settings.tileOrder)
-        #else
-        settingsClient?.publish(settings.tileOrder)
-        #endif
+        if !isApplyingRemoteSettings {
+            #if os(macOS)
+            settingsRelay?.publish(currentSyncedSettings)
+            #else
+            settingsClient?.publish(currentSyncedSettings)
+            #endif
+        }
+    }
+
+    private var currentSyncedSettings: SyncedSettings {
+        SyncedSettings(
+            tileOrder: settings.tileOrder,
+            language: settings.language,
+            showSeconds: settings.showSeconds
+        )
+    }
+
+    private func applySyncedSettings(_ synced: SyncedSettings) {
+        guard synced != currentSyncedSettings else { return }
+        isApplyingRemoteSettings = true
+        var updated = settings
+        if synced.tileOrder.count == TileKind.allCases.count {
+            updated.tileOrder = synced.tileOrder
+        }
+        updated.language = synced.language
+        updated.showSeconds = synced.showSeconds
+        settings = updated
+        isApplyingRemoteSettings = false
     }
 
     private func center_weather() -> any WeatherProviding { weatherProvider }
