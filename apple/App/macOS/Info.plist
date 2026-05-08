@@ -25,13 +25,13 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Pour afficher les prochains événements de votre calendrier.</string>
+	<string>To display your upcoming calendar events.</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>Pour afficher les prochains événements de votre calendrier.</string>
+	<string>To display your upcoming calendar events.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>© 2026 Douglas Carmichael</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Pour récupérer la météo locale via WeatherKit.</string>
+	<string>To fetch local weather via WeatherKit.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>

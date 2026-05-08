@@ -183,9 +183,9 @@ targets:
         LSApplicationCategoryType: public.app-category.utilities
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
         NSHumanReadableCopyright: "© 2026 Douglas Carmichael"
-        NSCalendarsUsageDescription: "Pour afficher les prochains événements de votre calendrier."
-        NSCalendarsFullAccessUsageDescription: "Pour afficher les prochains événements de votre calendrier."
-        NSLocationWhenInUseUsageDescription: "Pour récupérer la météo locale via WeatherKit."
+        NSCalendarsUsageDescription: "To display your upcoming calendar events."
+        NSCalendarsFullAccessUsageDescription: "To display your upcoming calendar events."
+        NSLocationWhenInUseUsageDescription: "To fetch local weather via WeatherKit."
         NSPrincipalClass: NSApplication
     settings:
       base:
