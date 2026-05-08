@@ -15,27 +15,18 @@ struct TVDashboardView: View {
             palette.background.ignoresSafeArea()
 
             VStack(spacing: 32) {
-                HStack(alignment: .top, spacing: 32) {
-                    tileView(for: order[0], lang: lang)
-                        .frame(maxWidth: .infinity)
-                        .focusSection()
-                    tileView(for: order[1], lang: lang)
-                        .frame(maxWidth: .infinity)
-                        .focusSection()
-                    tileView(for: order[2], lang: lang)
-                        .frame(maxWidth: .infinity)
-                        .focusSection()
-                }
-                HStack(alignment: .top, spacing: 32) {
-                    tileView(for: order[3], lang: lang)
-                        .frame(maxWidth: .infinity)
-                        .focusSection()
-                    tileView(for: order[4], lang: lang)
-                        .frame(maxWidth: .infinity)
-                        .focusSection()
-                    tileView(for: order[5], lang: lang)
-                        .frame(maxWidth: .infinity)
-                        .focusSection()
+                if order.isEmpty {
+                    emptyState(lang: lang)
+                } else {
+                    LazyVGrid(
+                        columns: Array(repeating: GridItem(.flexible(), spacing: 32), count: 3),
+                        spacing: 32
+                    ) {
+                        ForEach(order, id: \.self) { kind in
+                            tileView(for: kind, lang: lang)
+                                .focusSection()
+                        }
+                    }
                 }
 
                 Button {
@@ -56,6 +47,24 @@ struct TVDashboardView: View {
             TVSettingsView()
                 .environmentObject(env)
         }
+    }
+
+    @ViewBuilder
+    private func emptyState(lang: AppLanguage) -> some View {
+        VStack(spacing: 16) {
+            Image(systemName: "square.grid.2x2")
+                .font(.system(size: 80))
+                .foregroundStyle(palette.secondary)
+            Text(lang == .french ? "Aucune tuile activée" : "No tiles enabled")
+                .font(.title)
+                .foregroundStyle(palette.secondary)
+            Text(lang == .french
+                 ? "Ouvrez Réglages pour activer des tuiles."
+                 : "Open Settings to enable tiles.")
+                .font(.title3)
+                .foregroundStyle(palette.secondary)
+        }
+        .frame(maxHeight: .infinity)
     }
 
     @ViewBuilder

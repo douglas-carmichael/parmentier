@@ -6,6 +6,34 @@ struct TVSettingsView: View {
     @EnvironmentObject var env: AppEnvironment
     @Environment(\.dismiss) private var dismiss
 
+    @ViewBuilder
+    private func reorderActions(for kind: TileKind, lang: AppLanguage) -> some View {
+        if let index = env.settings.tileOrder.firstIndex(of: kind) {
+            if index > 0 {
+                Button {
+                    env.settings.tileOrder.swapAt(index, index - 1)
+                } label: {
+                    Label(lang == .french ? "Monter" : "Move up", systemImage: "arrow.up")
+                }
+                Button {
+                    var order = env.settings.tileOrder
+                    order.remove(at: index)
+                    order.insert(kind, at: 0)
+                    env.settings.tileOrder = order
+                } label: {
+                    Label(lang == .french ? "Mettre en premier" : "Move to top", systemImage: "arrow.up.to.line")
+                }
+            }
+            if index < env.settings.tileOrder.count - 1 {
+                Button {
+                    env.settings.tileOrder.swapAt(index, index + 1)
+                } label: {
+                    Label(lang == .french ? "Descendre" : "Move down", systemImage: "arrow.down")
+                }
+            }
+        }
+    }
+
     var body: some View {
         let lang = env.settings.language
         List {
@@ -123,34 +151,40 @@ struct TVSettingsView: View {
             }
 
             Section {
-                ForEach(Array(env.settings.tileOrder.enumerated()), id: \.element) { index, kind in
-                    Button {
-                        guard index > 0 else { return }
-                        withAnimation { env.settings.tileOrder.swapAt(index, index - 1) }
-                    } label: {
+                ForEach(TileKind.allCases) { kind in
+                    Toggle(isOn: Binding(
+                        get: { env.settings.tileOrder.contains(kind) },
+                        set: { isOn in
+                            if isOn, !env.settings.tileOrder.contains(kind) {
+                                env.settings.tileOrder.append(kind)
+                            } else if !isOn {
+                                env.settings.tileOrder.removeAll { $0 == kind }
+                            }
+                        }
+                    )) {
                         HStack(spacing: 14) {
                             Image(systemName: kind.icon)
                                 .font(.body)
                                 .frame(width: 32)
                             Text(kind.displayName(lang))
                                 .font(.title3)
-                            Spacer()
-                            if index > 0 {
-                                Image(systemName: "arrow.up")
-                                    .font(.body)
-                                    .foregroundStyle(.secondary)
-                            }
                         }
                     }
-                    .disabled(index == 0)
+                    .contextMenu { reorderActions(for: kind, lang: lang) }
                 }
                 Button(lang == .french ? "Réinitialiser la disposition" : "Reset layout") {
                     env.settings.tileOrder = TileKind.defaultOrder
                 }
                 .disabled(env.settings.tileOrder == TileKind.defaultOrder)
             } header: {
-                Text(lang == .french ? "Disposition des tuiles" : "Tile layout")
+                Text(lang == .french ? "Tuiles visibles" : "Visible tiles")
                     .font(.headline)
+            } footer: {
+                Text(lang == .french
+                     ? "Maintenez une tuile activée pour la réorganiser."
+                     : "Long-press an enabled tile to reorder it.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
             }
         }
     }

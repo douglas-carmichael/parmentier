@@ -161,9 +161,7 @@ public final class AppEnvironment: ObservableObject {
         guard synced != currentSyncedSettings else { return }
         isApplyingRemoteSettings = true
         var updated = settings
-        if synced.tileOrder.count == TileKind.allCases.count {
-            updated.tileOrder = synced.tileOrder
-        }
+        updated.tileOrder = synced.tileOrder
         updated.language = synced.language
         updated.showSeconds = synced.showSeconds
         updated.videoFeeds = synced.videoFeeds

@@ -13,21 +13,38 @@ struct DashboardView: View {
         let lang = env.settings.language
         ZStack {
             palette.background.ignoresSafeArea()
-            VStack(spacing: 18) {
-                HStack(alignment: .top, spacing: 18) {
-                    tileSlot(at: 0, lang: lang).frame(maxWidth: .infinity)
-                    tileSlot(at: 1, lang: lang).frame(maxWidth: .infinity)
-                    tileSlot(at: 2, lang: lang).frame(maxWidth: .infinity)
+            if order.isEmpty {
+                emptyState(lang: lang)
+            } else {
+                LazyVGrid(
+                    columns: Array(repeating: GridItem(.flexible(), spacing: 18), count: 3),
+                    spacing: 18
+                ) {
+                    ForEach(order.indices, id: \.self) { index in
+                        tileSlot(at: index, lang: lang)
+                    }
                 }
-                HStack(alignment: .top, spacing: 18) {
-                    tileSlot(at: 3, lang: lang).frame(maxWidth: .infinity)
-                    tileSlot(at: 4, lang: lang).frame(maxWidth: .infinity)
-                    tileSlot(at: 5, lang: lang).frame(maxWidth: .infinity)
-                }
+                .padding(20)
             }
-            .padding(20)
         }
         .preferredColorScheme(.dark)
+    }
+
+    @ViewBuilder
+    private func emptyState(lang: AppLanguage) -> some View {
+        VStack(spacing: 12) {
+            Image(systemName: "square.grid.2x2")
+                .font(.system(size: 56))
+                .foregroundStyle(palette.secondary)
+            Text(lang == .french ? "Aucune tuile activée" : "No tiles enabled")
+                .font(.title2)
+                .foregroundStyle(palette.secondary)
+            Text(lang == .french
+                 ? "Activez des tuiles depuis Réglages → Général."
+                 : "Enable tiles from Settings → General.")
+                .font(.callout)
+                .foregroundStyle(palette.secondary)
+        }
     }
 
     @ViewBuilder

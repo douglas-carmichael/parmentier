@@ -85,7 +85,10 @@ public struct AppSettings: Codable {
         calendarSource = try c.decode(CalendarSource.self, forKey: .calendarSource)
         homeworkSource = try c.decode(HomeworkSource.self, forKey: .homeworkSource)
         let decoded = try c.decodeIfPresent([TileKind].self, forKey: .tileOrder) ?? TileKind.defaultOrder
-        tileOrder = decoded.count == TileKind.allCases.count ? decoded : TileKind.defaultOrder
+        // tileOrder now encodes both the visible set and its order; previous
+        // versions required all kinds to be present, so legacy data is still
+        // accepted as-is.
+        tileOrder = decoded
         ecoleDirecteUsername = try c.decode(String.self, forKey: .ecoleDirecteUsername)
         ecoleDirectePasswordRef = try c.decode(String.self, forKey: .ecoleDirectePasswordRef)
         videoFeeds = try c.decodeIfPresent([VideoFeed].self, forKey: .videoFeeds) ?? []

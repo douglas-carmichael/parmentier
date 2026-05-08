@@ -64,12 +64,26 @@ private struct GeneralTab: View {
             Divider()
 
             HStack {
-                Text(lang == .french ? "Disposition des tuiles" : "Tile layout")
+                Text(lang == .french ? "Tuiles visibles" : "Visible tiles")
                 Spacer()
                 Button(lang == .french ? "Réinitialiser" : "Reset") {
                     settings.tileOrder = TileKind.defaultOrder
                 }
                 .disabled(settings.tileOrder == TileKind.defaultOrder)
+            }
+            ForEach(TileKind.allCases) { kind in
+                Toggle(isOn: Binding(
+                    get: { settings.tileOrder.contains(kind) },
+                    set: { isOn in
+                        if isOn, !settings.tileOrder.contains(kind) {
+                            settings.tileOrder.append(kind)
+                        } else if !isOn {
+                            settings.tileOrder.removeAll { $0 == kind }
+                        }
+                    }
+                )) {
+                    Label(kind.displayName(lang), systemImage: kind.icon)
+                }
             }
             Text(lang == .french
                  ? "Glissez les tuiles sur le tableau de bord pour les réorganiser."
