@@ -4,20 +4,20 @@ import PCore
 
 // MARK: - Local Network Calendar Relay
 
-private let bonjourType = "_cc-calendar._tcp"
+private let bonjourType = "_parmentier._tcp"
 
 /// Advertises calendar events on the local network for tvOS to discover and fetch.
 #if os(macOS)
 public final class CalendarRelayServer: @unchecked Sendable {
     private var listener: NWListener?
-    private let queue = DispatchQueue(label: "cc.calendar.server")
+    private let queue = DispatchQueue(label: "parmentier.calendar.server")
     private var payload = Data()
 
     public init() {}
 
     public func start() {
         guard let listener = try? NWListener(using: .tcp) else { return }
-        listener.service = NWListener.Service(name: "CentralComputer", type: bonjourType)
+        listener.service = NWListener.Service(name: "Parmentier", type: bonjourType)
         listener.stateUpdateHandler = { _ in }
         listener.newConnectionHandler = { [weak self] conn in
             guard let self else { conn.cancel(); return }
@@ -43,7 +43,7 @@ public final class CalendarRelayServer: @unchecked Sendable {
 public final class LocalNetworkCalendarReader: CalendarProviding, @unchecked Sendable {
     private var browser: NWBrowser?
     private var endpoint: NWEndpoint?
-    private let queue = DispatchQueue(label: "cc.calendar.client")
+    private let queue = DispatchQueue(label: "parmentier.calendar.client")
 
     public init() { startBrowsing() }
 
