@@ -1,0 +1,236 @@
+name: CentralComputer
+options:
+  bundleIdPrefix: net.dcarmichael.centralcomputer
+  deploymentTarget:
+    macOS: "14.0"
+    tvOS: "17.0"
+  developmentLanguage: fr
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "0.4.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: "-"
+    GENERATE_INFOPLIST_FILE: YES
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: NO
+    GCC_TREAT_WARNINGS_AS_ERRORS: NO
+
+schemes:
+  CentralComputer:
+    build:
+      targets:
+        CentralComputer: all
+    run:
+      config: Debug
+      executable: CentralComputer
+    test:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+  CentralComputerTV:
+    build:
+      targets:
+        CentralComputerTV: all
+    run:
+      config: Debug
+      executable: CentralComputerTV
+    test:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+
+targets:
+
+  # ============================================================
+  # CCCore — shared models, protocols, utilities (multi-platform)
+  # ============================================================
+  CCCore:
+    type: framework
+    platform: [macOS, tvOS]
+    sources:
+      - path: Modules/CCCore/Sources/CCCore
+    settings:
+      base:
+        DEFINES_MODULE: YES
+
+  # ============================================================
+  # CCAudio — MP3 playback + TTS (multi-platform)
+  # ============================================================
+  CCAudio:
+    type: framework
+    platform: [macOS, tvOS]
+    sources:
+      - path: Modules/CCAudio/Sources/CCAudio
+    dependencies:
+      - target: CCCore_${platform}
+    settings:
+      base:
+        DEFINES_MODULE: YES
+
+  # ============================================================
+  # CCWeather — WeatherKit + Mock (multi-platform)
+  # ============================================================
+  CCWeather:
+    type: framework
+    platform: [macOS, tvOS]
+    sources:
+      - path: Modules/CCWeather/Sources/CCWeather
+    dependencies:
+      - target: CCCore_${platform}
+      - sdk: WeatherKit.framework
+      - sdk: CoreLocation.framework
+    settings:
+      base:
+        DEFINES_MODULE: YES
+
+  # ============================================================
+  # CCCalendar — EventKit (macOS only) + Mock (multi-platform)
+  # On tvOS the EventKitCalendarProvider source is #if'd out.
+  # ============================================================
+  CCCalendar:
+    type: framework
+    platform: [macOS, tvOS]
+    sources:
+      - path: Modules/CCCalendar/Sources/CCCalendar
+    dependencies:
+      - target: CCCore_${platform}
+      - sdk: EventKit.framework
+        platforms: [macOS]
+    settings:
+      base:
+        DEFINES_MODULE: YES
+
+  # ============================================================
+  # CCHomework — multi-platform
+  # ============================================================
+  CCHomework:
+    type: framework
+    platform: [macOS, tvOS]
+    sources:
+      - path: Modules/CCHomework/Sources/CCHomework
+    dependencies:
+      - target: CCCore_${platform}
+    settings:
+      base:
+        DEFINES_MODULE: YES
+
+  # ============================================================
+  # CCScheduler — multi-platform
+  # ============================================================
+  CCScheduler:
+    type: framework
+    platform: [macOS, tvOS]
+    sources:
+      - path: Modules/CCScheduler/Sources/CCScheduler
+    dependencies:
+      - target: CCCore_${platform}
+      - target: CCAudio_${platform}
+    settings:
+      base:
+        DEFINES_MODULE: YES
+
+  # ============================================================
+  # CCDashboardUI — SwiftUI tiles (multi-platform)
+  # ============================================================
+  CCDashboardUI:
+    type: framework
+    platform: [macOS, tvOS]
+    sources:
+      - path: Modules/CCDashboardUI/Sources/CCDashboardUI
+    dependencies:
+      - target: CCCore_${platform}
+    settings:
+      base:
+        DEFINES_MODULE: YES
+
+  # ============================================================
+  # CentralComputer — macOS app
+  # ============================================================
+  CentralComputer:
+    type: application
+    platform: macOS
+    sources:
+      - path: App/Shared
+      - path: App/macOS
+      - path: Resources/Sounds
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: CCCore_macOS
+      - target: CCAudio_macOS
+      - target: CCWeather_macOS
+      - target: CCCalendar_macOS
+      - target: CCHomework_macOS
+      - target: CCScheduler_macOS
+      - target: CCDashboardUI_macOS
+    info:
+      path: App/macOS/Info.plist
+      properties:
+        CFBundleDisplayName: Central Computer
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.utilities
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        NSHumanReadableCopyright: "© 2026 Douglas Carmichael"
+        NSCalendarsUsageDescription: "Pour afficher les prochains événements de votre calendrier."
+        NSCalendarsFullAccessUsageDescription: "Pour afficher les prochains événements de votre calendrier."
+        NSLocationWhenInUseUsageDescription: "Pour récupérer la météo locale via WeatherKit."
+        NSPrincipalClass: NSApplication
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: net.dcarmichael.centralcomputer
+        PRODUCT_NAME: CentralComputer
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+        COMBINE_HIDPI_IMAGES: YES
+      configs:
+        Debug:
+          ENABLE_HARDENED_RUNTIME: NO
+          CODE_SIGN_ENTITLEMENTS: App/macOS/CentralComputer.Debug.entitlements
+        Release:
+          ENABLE_HARDENED_RUNTIME: YES
+          CODE_SIGN_ENTITLEMENTS: App/macOS/CentralComputer.entitlements
+
+  # ============================================================
+  # CentralComputerTV — tvOS app
+  # ============================================================
+  CentralComputerTV:
+    type: application
+    platform: tvOS
+    sources:
+      - path: App/Shared
+      - path: App/tvOS
+      - path: Resources/Sounds
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: CCCore_tvOS
+      - target: CCAudio_tvOS
+      - target: CCWeather_tvOS
+      - target: CCCalendar_tvOS
+      - target: CCHomework_tvOS
+      - target: CCScheduler_tvOS
+      - target: CCDashboardUI_tvOS
+    info:
+      path: App/tvOS/Info.plist
+      properties:
+        CFBundleDisplayName: Central Computer
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSLocationWhenInUseUsageDescription: "Pour récupérer la météo locale via WeatherKit."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: net.dcarmichael.centralcomputer.tv
+        PRODUCT_NAME: CentralComputerTV
+        TVOS_DEPLOYMENT_TARGET: "17.0"
+        TARGETED_DEVICE_FAMILY: "3"

@@ -1,0 +1,32 @@
+import Foundation
+
+// MARK: - Provider protocols
+
+public protocol WeatherProviding: Sendable {
+    /// Returns the current/today weather snapshot.
+    func currentWeather() async throws -> WeatherSnapshot
+    /// Returns the forecast snapshot for tomorrow (daily summary).
+    func tomorrowForecast() async throws -> WeatherSnapshot
+}
+
+public protocol CalendarProviding: Sendable {
+    /// Returns events between `from` and `until`, sorted by start date ascending.
+    func events(from: Date, until: Date) async throws -> [CalendarEvent]
+    /// Requests system permission if needed. Returns true on success.
+    func requestAccess() async throws -> Bool
+}
+
+public protocol HomeworkProviding: Sendable {
+    /// Returns pending homework items due on or after `from`, sorted by due date.
+    func pendingHomework(from: Date) async throws -> [HomeworkItem]
+}
+
+// MARK: - Provider errors
+
+public enum ProviderError: Error, Sendable {
+    case notAuthorized
+    case notConfigured(String)
+    case network(String)
+    case decoding(String)
+    case other(String)
+}
