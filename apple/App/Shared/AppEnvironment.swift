@@ -197,12 +197,12 @@ public final class AppEnvironment: ObservableObject {
     static func makeCalendar(settings: AppSettings) -> any CalendarProviding {
         switch settings.calendarSource {
         case .mock:
-            return MockCalendarProvider()
+            return MockCalendarProvider(language: settings.language)
         case .eventKit:
             #if canImport(EventKit) && !os(tvOS)
             return EventKitCalendarProvider()
             #else
-            return MockCalendarProvider()
+            return MockCalendarProvider(language: settings.language)
             #endif
         case .localRelay:
             return LocalNetworkCalendarReader()
@@ -211,12 +211,12 @@ public final class AppEnvironment: ObservableObject {
 
     static func makeHomework(settings: AppSettings) -> any HomeworkProviding {
         switch settings.homeworkSource {
-        case .mock: return MockHomeworkProvider()
+        case .mock: return MockHomeworkProvider(language: settings.language)
         case .ecoleDirecte:
             if let creds = settings.ecoleDirecteCredentials {
                 return EcoleDirecteProvider(credentials: creds)
             }
-            return MockHomeworkProvider()
+            return MockHomeworkProvider(language: settings.language)
         }
     }
 }

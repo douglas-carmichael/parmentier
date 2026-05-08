@@ -106,7 +106,11 @@ public final class LocalNetworkCalendarReader: CalendarProviding, @unchecked Sen
 // MARK: - Mock
 
 public struct MockCalendarProvider: CalendarProviding {
-    public init() {}
+    private let language: AppLanguage
+
+    public init(language: AppLanguage = .french) {
+        self.language = language
+    }
 
     public func requestAccess() async throws -> Bool { true }
 
@@ -117,21 +121,21 @@ public struct MockCalendarProvider: CalendarProviding {
         let tomorrow = cal.date(byAdding: .day, value: 1, to: from) ?? from
         return [
             CalendarEvent(id: "mock-1",
-                          title: "Réunion / Meeting",
+                          title: Bilingual(fr: "Réunion", en: "Meeting")(language),
                           startDate: inOneHour,
                           endDate: cal.date(byAdding: .minute, value: 30, to: inOneHour) ?? inOneHour,
-                          location: "Bureau",
-                          calendarTitle: "Travail"),
+                          location: Bilingual(fr: "Bureau", en: "Office")(language),
+                          calendarTitle: Bilingual(fr: "Travail", en: "Work")(language)),
             CalendarEvent(id: "mock-2",
                           title: "Sport",
                           startDate: inTwoHours,
                           endDate: cal.date(byAdding: .hour, value: 1, to: inTwoHours) ?? inTwoHours,
-                          calendarTitle: "Personnel"),
+                          calendarTitle: Bilingual(fr: "Personnel", en: "Personal")(language)),
             CalendarEvent(id: "mock-3",
-                          title: "Cours de musique",
+                          title: Bilingual(fr: "Cours de musique", en: "Music lesson")(language),
                           startDate: tomorrow,
                           endDate: cal.date(byAdding: .hour, value: 1, to: tomorrow) ?? tomorrow,
-                          calendarTitle: "Personnel")
+                          calendarTitle: Bilingual(fr: "Personnel", en: "Personal")(language))
         ].filter { $0.startDate <= until }
     }
 }
