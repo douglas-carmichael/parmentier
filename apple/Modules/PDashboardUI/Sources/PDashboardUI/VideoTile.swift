@@ -53,12 +53,12 @@ public struct VideoTile: View {
     }
 
     private func configurePlayer() {
-        guard let feed else {
+        guard let feed, let url = feed.url else {
             player?.pause()
             player = nil
             return
         }
-        let new = AVPlayer(url: feed.streamURL)
+        let new = AVPlayer(url: url)
         new.isMuted = feed.prefersMuted || muteForAnnouncement
         new.allowsExternalPlayback = false
         new.play()

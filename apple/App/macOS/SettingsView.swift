@@ -21,8 +21,11 @@ struct SettingsView: View {
 
             HomeworkTab(settings: $env.settings, lang: lang)
                 .tabItem { Label(UIStrings.homework(lang), systemImage: "book") }
+
+            VideoTab(settings: $env.settings, lang: lang)
+                .tabItem { Label(lang == .french ? "Vidéo" : "Video", systemImage: "play.rectangle") }
         }
-        .frame(width: 400)
+        .frame(width: 460)
         .background(WindowShadowRemover())
     }
 }
@@ -115,6 +118,109 @@ private struct CalendarTab: View {
             }
         }
         .padding()
+    }
+}
+
+// MARK: - Video
+
+private struct VideoTab: View {
+    @Binding var settings: AppSettings
+    let lang: AppLanguage
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text(lang == .french ? "Flux HLS" : "HLS feeds")
+                    .font(.headline)
+                Spacer()
+                Button {
+                    settings.videoFeeds.append(
+                        VideoFeed(
+                            label: lang == .french ? "Nouveau flux" : "New feed",
+                            streamURL: "https://"
+                        )
+                    )
+                } label: {
+                    Label(lang == .french ? "Ajouter" : "Add", systemImage: "plus")
+                }
+            }
+
+            if settings.videoFeeds.isEmpty {
+                Text(lang == .french
+                     ? "Aucun flux configuré. Le flux de démonstration BipBop est utilisé."
+                     : "No feeds configured. The BipBop demo feed is used.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            ScrollView {
+                VStack(spacing: 10) {
+                    ForEach($settings.videoFeeds) { $feed in
+                        VideoFeedRow(feed: $feed, lang: lang) {
+                            settings.videoFeeds.removeAll { $0.id == feed.id }
+                        }
+                    }
+                }
+            }
+
+            Text(lang == .french
+                 ? "Coller une URL .m3u8. Les caméras compatibles HLS et flux YouTube/Vimeo Live fonctionnent directement ; le RTSP nécessite un pont (Frigate, MediaMTX)."
+                 : "Paste an .m3u8 URL. HLS-compatible cameras and YouTube/Vimeo Live streams work directly; RTSP needs a bridge (Frigate, MediaMTX).")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding()
+    }
+}
+
+private struct VideoFeedRow: View {
+    @Binding var feed: VideoFeed
+    let lang: AppLanguage
+    let onDelete: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                TextField(lang == .french ? "Nom" : "Label", text: $feed.label)
+                    .textFieldStyle(.roundedBorder)
+                Button(role: .destructive, action: onDelete) {
+                    Image(systemName: "trash")
+                }
+                .buttonStyle(.borderless)
+            }
+            TextField("URL (.m3u8)", text: $feed.streamURL)
+                .textFieldStyle(.roundedBorder)
+                .font(.system(.callout, design: .monospaced))
+            HStack {
+                Picker(lang == .french ? "Catégorie" : "Category", selection: $feed.category) {
+                    ForEach(VideoFeed.Category.allCases, id: \.self) { cat in
+                        Text(categoryName(cat)).tag(cat)
+                    }
+                }
+                .pickerStyle(.menu)
+                Spacer()
+                Toggle(lang == .french ? "Muet" : "Muted", isOn: $feed.prefersMuted)
+            }
+            if feed.url == nil && !feed.streamURL.isEmpty {
+                Text(lang == .french ? "URL invalide" : "Invalid URL")
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
+        }
+        .padding(10)
+        .background(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(Color.secondary.opacity(0.08))
+        )
+    }
+
+    private func categoryName(_ c: VideoFeed.Category) -> String {
+        switch c {
+        case .camera:  return lang == .french ? "Caméra" : "Camera"
+        case .news:    return lang == .french ? "Actualités" : "News"
+        case .school:  return lang == .french ? "École" : "School"
+        case .ambient: return lang == .french ? "Ambiance" : "Ambient"
+        }
     }
 }
 

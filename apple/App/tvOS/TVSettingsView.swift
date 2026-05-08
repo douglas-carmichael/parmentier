@@ -93,6 +93,36 @@ struct TVSettingsView: View {
             }
 
             Section {
+                if env.settings.videoFeeds.isEmpty {
+                    Text(lang == .french
+                         ? "Flux de démo BipBop. Configurez vos propres URLs HLS depuis l'app Mac."
+                         : "BipBop demo feed. Configure your own HLS URLs from the Mac app.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(env.settings.videoFeeds) { feed in
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 14) {
+                                Image(systemName: feed.url == nil ? "exclamationmark.triangle" : "play.rectangle")
+                                    .foregroundStyle(feed.url == nil ? .red : .secondary)
+                                    .frame(width: 32)
+                                Text(feed.label.isEmpty ? "—" : feed.label)
+                                    .font(.title3)
+                            }
+                            Text(feed.streamURL)
+                                .font(.system(.caption, design: .monospaced))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                        }
+                    }
+                }
+            } header: {
+                Text(lang == .french ? "Flux vidéo" : "Video feeds")
+                    .font(.headline)
+            }
+
+            Section {
                 ForEach(Array(env.settings.tileOrder.enumerated()), id: \.element) { index, kind in
                     Button {
                         guard index > 0 else { return }

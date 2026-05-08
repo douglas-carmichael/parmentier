@@ -36,7 +36,7 @@ public final class AppEnvironment: ObservableObject {
     private let weatherProvider: any WeatherProviding
     private let calendarProvider: any CalendarProviding
     private let homeworkProvider: any HomeworkProviding
-    private let videoProvider: any VideoFeedProviding
+    private var videoProvider: any VideoFeedProviding
     #if os(macOS)
     private var relayServer: CalendarRelayServer?
     private var settingsRelay: SettingsRelayServer?
@@ -137,6 +137,8 @@ public final class AppEnvironment: ObservableObject {
         center.language = settings.language
         let code = settings.language == .french ? "fr" : "en"
         UserDefaults.standard.set([code], forKey: "AppleLanguages")
+        videoProvider = AppEnvironment.makeVideo(settings: settings)
+        Task { await refresh() }
         if !isApplyingRemoteSettings {
             #if os(macOS)
             settingsRelay?.publish(currentSyncedSettings)
@@ -150,7 +152,8 @@ public final class AppEnvironment: ObservableObject {
         SyncedSettings(
             tileOrder: settings.tileOrder,
             language: settings.language,
-            showSeconds: settings.showSeconds
+            showSeconds: settings.showSeconds,
+            videoFeeds: settings.videoFeeds
         )
     }
 
@@ -163,6 +166,7 @@ public final class AppEnvironment: ObservableObject {
         }
         updated.language = synced.language
         updated.showSeconds = synced.showSeconds
+        updated.videoFeeds = synced.videoFeeds
         settings = updated
         isApplyingRemoteSettings = false
     }
@@ -228,6 +232,9 @@ public final class AppEnvironment: ObservableObject {
     }
 
     static func makeVideo(settings: AppSettings) -> any VideoFeedProviding {
-        return MockVideoFeedProvider()
+        if settings.videoFeeds.isEmpty {
+            return MockVideoFeedProvider()
+        }
+        return ConfiguredVideoFeedProvider(settings.videoFeeds)
     }
 }

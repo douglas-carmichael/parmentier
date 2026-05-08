@@ -41,6 +41,7 @@ public struct AppSettings: Codable {
     public var tileOrder: [TileKind]
     public var ecoleDirecteUsername: String
     public var ecoleDirectePasswordRef: String  // keychain key (placeholder)
+    public var videoFeeds: [VideoFeed]
 
     public init(
         language: AppLanguage,
@@ -54,7 +55,8 @@ public struct AppSettings: Codable {
         homeworkSource: HomeworkSource,
         tileOrder: [TileKind] = TileKind.defaultOrder,
         ecoleDirecteUsername: String,
-        ecoleDirectePasswordRef: String
+        ecoleDirectePasswordRef: String,
+        videoFeeds: [VideoFeed] = []
     ) {
         self.language = language
         self.doNotDisturb = doNotDisturb
@@ -68,6 +70,7 @@ public struct AppSettings: Codable {
         self.tileOrder = tileOrder
         self.ecoleDirecteUsername = ecoleDirecteUsername
         self.ecoleDirectePasswordRef = ecoleDirectePasswordRef
+        self.videoFeeds = videoFeeds
     }
 
     public init(from decoder: Decoder) throws {
@@ -85,6 +88,7 @@ public struct AppSettings: Codable {
         tileOrder = decoded.count == TileKind.allCases.count ? decoded : TileKind.defaultOrder
         ecoleDirecteUsername = try c.decode(String.self, forKey: .ecoleDirecteUsername)
         ecoleDirectePasswordRef = try c.decode(String.self, forKey: .ecoleDirectePasswordRef)
+        videoFeeds = try c.decodeIfPresent([VideoFeed].self, forKey: .videoFeeds) ?? []
     }
 
     public var policy: AnnouncementPolicy {

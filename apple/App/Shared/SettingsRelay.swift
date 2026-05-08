@@ -6,6 +6,26 @@ struct SyncedSettings: Codable, Equatable {
     var tileOrder: [TileKind]
     var language: AppLanguage
     var showSeconds: Bool
+    var videoFeeds: [VideoFeed] = []
+
+    enum CodingKeys: String, CodingKey {
+        case tileOrder, language, showSeconds, videoFeeds
+    }
+
+    init(tileOrder: [TileKind], language: AppLanguage, showSeconds: Bool, videoFeeds: [VideoFeed] = []) {
+        self.tileOrder = tileOrder
+        self.language = language
+        self.showSeconds = showSeconds
+        self.videoFeeds = videoFeeds
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        tileOrder = try c.decode([TileKind].self, forKey: .tileOrder)
+        language = try c.decode(AppLanguage.self, forKey: .language)
+        showSeconds = try c.decode(Bool.self, forKey: .showSeconds)
+        videoFeeds = try c.decodeIfPresent([VideoFeed].self, forKey: .videoFeeds) ?? []
+    }
 }
 
 private let bonjourType = "_parmentier-cfg._tcp"
@@ -59,7 +79,7 @@ final class SettingsRelayServer: @unchecked Sendable {
         conn.receive(minimumIncompleteLength: 4, maximumLength: 4) { [weak self] data, _, _, error in
             guard let self, let data, data.count == 4, error == nil else { return }
             let length = Int(data.withUnsafeBytes { $0.load(as: UInt32.self).bigEndian })
-            guard length > 0, length < 4096 else { return }
+            guard length > 0, length < 65536 else { return }
             conn.receive(minimumIncompleteLength: length, maximumLength: length) { [weak self] data, _, _, error in
                 guard let self, let data, error == nil else { return }
                 if let synced = try? JSONDecoder().decode(SyncedSettings.self, from: data) {
@@ -146,7 +166,7 @@ final class SettingsRelayClient: @unchecked Sendable {
         conn.receive(minimumIncompleteLength: 4, maximumLength: 4) { [weak self] data, _, _, error in
             guard let self, let data, data.count == 4, error == nil else { return }
             let length = Int(data.withUnsafeBytes { $0.load(as: UInt32.self).bigEndian })
-            guard length > 0, length < 4096 else { return }
+            guard length > 0, length < 65536 else { return }
             conn.receive(minimumIncompleteLength: length, maximumLength: length) { [weak self] data, _, _, error in
                 guard let self, let data, error == nil else { return }
                 if let synced = try? JSONDecoder().decode(SyncedSettings.self, from: data) {
