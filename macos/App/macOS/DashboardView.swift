@@ -14,7 +14,7 @@ struct DashboardView: View {
                 // Left column: clock + status
                 VStack(spacing: 18) {
                     Tile {
-                        ClockTile(date: env.now, language: lang)
+                        ClockTile(date: env.now, language: lang, showSeconds: env.settings.showSeconds)
                     }
                     .frame(maxHeight: 320)
 

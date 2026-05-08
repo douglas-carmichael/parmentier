@@ -107,8 +107,8 @@ public final class AppEnvironment: ObservableObject {
     private func applySettings() {
         center.policy = settings.policy
         center.language = settings.language
-        // Other settings (provider choice, location, ED creds) require a relaunch
-        // of providers; future enhancement can reinstantiate AnnouncementCenter.
+        let code = settings.language == .french ? "fr" : "en"
+        UserDefaults.standard.set([code], forKey: "AppleLanguages")
     }
 
     private func center_weather() -> any WeatherProviding { weatherProvider }

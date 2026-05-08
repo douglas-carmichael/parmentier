@@ -1,0 +1,4 @@
+"NSCalendarsFullAccessUsageDescription" = "Pour afficher les prochains événements de votre calendrier.";
+"NSCalendarsUsageDescription" = "Pour afficher les prochains événements de votre calendrier.";
+"NSLocationWhenInUseUsageDescription" = "Pour récupérer la météo locale via WeatherKit.";
+"NSLocalNetworkUsageDescription" = "Pour recevoir les événements du calendrier depuis l'app Mac.";

@@ -24,6 +24,10 @@ struct TVSettingsView: View {
                     Text(UIStrings.doNotDisturb(lang))
                         .font(.title3)
                 }
+                Toggle(isOn: $env.settings.showSeconds) {
+                    Text(lang == .french ? "Afficher les secondes" : "Show seconds")
+                        .font(.title3)
+                }
             }
 
             Section {

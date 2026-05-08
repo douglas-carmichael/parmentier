@@ -4,11 +4,13 @@ import CCCore
 public struct ClockTile: View {
     public let date: Date
     public let language: AppLanguage
+    public let showSeconds: Bool
     @Environment(\.palette) private var palette
 
-    public init(date: Date, language: AppLanguage) {
+    public init(date: Date, language: AppLanguage, showSeconds: Bool = false) {
         self.date = date
         self.language = language
+        self.showSeconds = showSeconds
     }
 
     public var body: some View {
@@ -37,7 +39,11 @@ public struct ClockTile: View {
     private var timeString: String {
         let f = DateFormatter()
         f.locale = language.locale
-        f.dateFormat = language == .french ? "HH:mm" : "h:mm a"
+        if showSeconds {
+            f.dateFormat = language == .french ? "HH:mm:ss" : "h:mm:ss a"
+        } else {
+            f.dateFormat = language == .french ? "HH:mm" : "h:mm a"
+        }
         return f.string(from: date)
     }
 

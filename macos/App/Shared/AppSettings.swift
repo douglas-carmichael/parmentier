@@ -31,6 +31,7 @@ public struct AppSettings: Codable {
 
     public var language: AppLanguage
     public var doNotDisturb: Bool
+    public var showSeconds: Bool
     public var locationName: String
     public var latitude: Double
     public var longitude: Double
@@ -39,6 +40,47 @@ public struct AppSettings: Codable {
     public var homeworkSource: HomeworkSource
     public var ecoleDirecteUsername: String
     public var ecoleDirectePasswordRef: String  // keychain key (placeholder)
+
+    public init(
+        language: AppLanguage,
+        doNotDisturb: Bool,
+        showSeconds: Bool,
+        locationName: String,
+        latitude: Double,
+        longitude: Double,
+        weatherSource: WeatherSource,
+        calendarSource: CalendarSource,
+        homeworkSource: HomeworkSource,
+        ecoleDirecteUsername: String,
+        ecoleDirectePasswordRef: String
+    ) {
+        self.language = language
+        self.doNotDisturb = doNotDisturb
+        self.showSeconds = showSeconds
+        self.locationName = locationName
+        self.latitude = latitude
+        self.longitude = longitude
+        self.weatherSource = weatherSource
+        self.calendarSource = calendarSource
+        self.homeworkSource = homeworkSource
+        self.ecoleDirecteUsername = ecoleDirecteUsername
+        self.ecoleDirectePasswordRef = ecoleDirectePasswordRef
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        language = try c.decode(AppLanguage.self, forKey: .language)
+        doNotDisturb = try c.decode(Bool.self, forKey: .doNotDisturb)
+        showSeconds = try c.decodeIfPresent(Bool.self, forKey: .showSeconds) ?? false
+        locationName = try c.decode(String.self, forKey: .locationName)
+        latitude = try c.decode(Double.self, forKey: .latitude)
+        longitude = try c.decode(Double.self, forKey: .longitude)
+        weatherSource = try c.decode(WeatherSource.self, forKey: .weatherSource)
+        calendarSource = try c.decode(CalendarSource.self, forKey: .calendarSource)
+        homeworkSource = try c.decode(HomeworkSource.self, forKey: .homeworkSource)
+        ecoleDirecteUsername = try c.decode(String.self, forKey: .ecoleDirecteUsername)
+        ecoleDirectePasswordRef = try c.decode(String.self, forKey: .ecoleDirectePasswordRef)
+    }
 
     public var policy: AnnouncementPolicy {
         AnnouncementPolicy(doNotDisturb: doNotDisturb)
@@ -54,6 +96,7 @@ public struct AppSettings: Codable {
     public static let `default` = AppSettings(
         language: .french,
         doNotDisturb: false,
+        showSeconds: false,
         locationName: "Lille",
         latitude: 50.6292,
         longitude: 3.0573,

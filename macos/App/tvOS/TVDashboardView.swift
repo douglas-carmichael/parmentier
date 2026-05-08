@@ -16,7 +16,7 @@ struct TVDashboardView: View {
                 // Left: clock + status
                 VStack(spacing: 32) {
                     Tile {
-                        ClockTile(date: env.now, language: lang)
+                        ClockTile(date: env.now, language: lang, showSeconds: env.settings.showSeconds)
                     }
                     .frame(maxHeight: 480)
                     StatusTile(
