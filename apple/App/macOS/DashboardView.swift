@@ -13,21 +13,17 @@ struct DashboardView: View {
         let lang = env.settings.language
         ZStack {
             palette.background.ignoresSafeArea()
-            HStack(alignment: .top, spacing: 18) {
-                VStack(spacing: 18) {
-                    tileSlot(at: 0, lang: lang)
-                    tileSlot(at: 1, lang: lang)
+            VStack(spacing: 18) {
+                HStack(alignment: .top, spacing: 18) {
+                    tileSlot(at: 0, lang: lang).frame(maxWidth: .infinity)
+                    tileSlot(at: 1, lang: lang).frame(maxWidth: .infinity)
+                    tileSlot(at: 2, lang: lang).frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: .infinity)
-
-                tileSlot(at: 2, lang: lang)
-                    .frame(maxWidth: .infinity)
-
-                VStack(spacing: 18) {
-                    tileSlot(at: 3, lang: lang)
-                    tileSlot(at: 4, lang: lang)
+                HStack(alignment: .top, spacing: 18) {
+                    tileSlot(at: 3, lang: lang).frame(maxWidth: .infinity)
+                    tileSlot(at: 4, lang: lang).frame(maxWidth: .infinity)
+                    tileSlot(at: 5, lang: lang).frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: .infinity)
             }
             .padding(20)
         }
@@ -84,6 +80,12 @@ struct DashboardView: View {
             EventsTile(events: env.events, language: lang)
         case .homework:
             HomeworkTile(items: env.homework, language: lang)
+        case .video:
+            VideoTile(
+                feed: env.videoFeeds.first,
+                language: lang,
+                muteForAnnouncement: env.center.isPlaying
+            )
         }
     }
 

@@ -7,6 +7,7 @@ import PWeather
 import PCalendar
 import PHomework
 import PScheduler
+import PVideo
 
 /// Top-level dependency container. Constructs all providers and the
 /// announcement orchestrator. Swap concrete implementations here to use
@@ -25,6 +26,7 @@ public final class AppEnvironment: ObservableObject {
     @Published public private(set) var tomorrowWeather: WeatherSnapshot?
     @Published public private(set) var events: [CalendarEvent] = []
     @Published public private(set) var homework: [HomeworkItem] = []
+    @Published public private(set) var videoFeeds: [VideoFeed] = []
     @Published public private(set) var now: Date = Date()
 
     private var cancellables = Set<AnyCancellable>()
@@ -34,6 +36,7 @@ public final class AppEnvironment: ObservableObject {
     private let weatherProvider: any WeatherProviding
     private let calendarProvider: any CalendarProviding
     private let homeworkProvider: any HomeworkProviding
+    private let videoProvider: any VideoFeedProviding
     #if os(macOS)
     private var relayServer: CalendarRelayServer?
     private var settingsRelay: SettingsRelayServer?
@@ -49,9 +52,11 @@ public final class AppEnvironment: ObservableObject {
         let weather = AppEnvironment.makeWeather(settings: settings)
         let calendar = AppEnvironment.makeCalendar(settings: settings)
         let homework = AppEnvironment.makeHomework(settings: settings)
+        let video = AppEnvironment.makeVideo(settings: settings)
         self.weatherProvider = weather
         self.calendarProvider = calendar
         self.homeworkProvider = homework
+        self.videoProvider = video
 
         self.center = AnnouncementCenter(
             policy: settings.policy,
@@ -111,12 +116,14 @@ public final class AppEnvironment: ObservableObject {
         async let tw = (try? center_weather().tomorrowForecast()) ?? nil
         async let ev = (try? center_calendar().events(from: Date(), until: Date().addingTimeInterval(60*60*24*3))) ?? []
         async let hw = (try? center_homework().pendingHomework(from: Date())) ?? []
+        async let vf = (try? videoProvider.feeds()) ?? []
 
-        let (c, t, e, h) = await (cw, tw, ev, hw)
+        let (c, t, e, h, v) = await (cw, tw, ev, hw, vf)
         self.currentWeather = c
         self.tomorrowWeather = t
         self.events = e
         self.homework = h
+        self.videoFeeds = v
 
         #if os(macOS)
         relayServer?.publish(e)
@@ -218,5 +225,9 @@ public final class AppEnvironment: ObservableObject {
             }
             return MockHomeworkProvider(language: settings.language)
         }
+    }
+
+    static func makeVideo(settings: AppSettings) -> any VideoFeedProviding {
+        return MockVideoFeedProvider()
     }
 }

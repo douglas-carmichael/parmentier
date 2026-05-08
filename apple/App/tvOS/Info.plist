@@ -21,6 +21,6 @@
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>To fetch local weather via WeatherKit.</string>
+	<string>Pour récupérer la météo locale via WeatherKit.</string>
 </dict>
 </plist>

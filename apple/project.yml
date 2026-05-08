@@ -141,6 +141,20 @@ targets:
         DEFINES_MODULE: YES
 
   # ============================================================
+  # PVideo — live video feeds (multi-platform)
+  # ============================================================
+  PVideo:
+    type: framework
+    platform: [macOS, tvOS]
+    sources:
+      - path: Modules/PVideo/Sources/PVideo
+    dependencies:
+      - target: PCore_${platform}
+    settings:
+      base:
+        DEFINES_MODULE: YES
+
+  # ============================================================
   # PDashboardUI — SwiftUI tiles (multi-platform)
   # ============================================================
   PDashboardUI:
@@ -150,6 +164,7 @@ targets:
       - path: Modules/PDashboardUI/Sources/PDashboardUI
     dependencies:
       - target: PCore_${platform}
+      - sdk: AVKit.framework
     settings:
       base:
         DEFINES_MODULE: YES
@@ -173,6 +188,7 @@ targets:
       - target: PCalendar_macOS
       - target: PHomework_macOS
       - target: PScheduler_macOS
+      - target: PVideo_macOS
       - target: PDashboardUI_macOS
     info:
       path: App/macOS/Info.plist
@@ -220,6 +236,7 @@ targets:
       - target: PCalendar_tvOS
       - target: PHomework_tvOS
       - target: PScheduler_tvOS
+      - target: PVideo_tvOS
       - target: PDashboardUI_tvOS
     info:
       path: App/tvOS/Info.plist

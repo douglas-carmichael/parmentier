@@ -2,10 +2,10 @@ import Foundation
 import PCore
 
 public enum TileKind: String, Codable, CaseIterable, Identifiable, Equatable {
-    case clock, status, weather, events, homework
+    case clock, status, weather, events, homework, video
     public var id: String { rawValue }
 
-    public static let defaultOrder: [TileKind] = [.clock, .status, .weather, .events, .homework]
+    public static let defaultOrder: [TileKind] = [.clock, .status, .weather, .events, .homework, .video]
 
     public var icon: String {
         switch self {
@@ -14,6 +14,7 @@ public enum TileKind: String, Codable, CaseIterable, Identifiable, Equatable {
         case .weather: return "cloud.sun"
         case .events: return "calendar"
         case .homework: return "book.closed"
+        case .video: return "play.rectangle"
         }
     }
 
@@ -24,6 +25,7 @@ public enum TileKind: String, Codable, CaseIterable, Identifiable, Equatable {
         case .weather: return language == .french ? "Météo" : "Weather"
         case .events: return language == .french ? "Événements" : "Events"
         case .homework: return language == .french ? "Devoirs" : "Homework"
+        case .video: return language == .french ? "Vidéo" : "Video"
         }
     }
 }

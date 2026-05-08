@@ -21,6 +21,11 @@ public protocol HomeworkProviding: Sendable {
     func pendingHomework(from: Date) async throws -> [HomeworkItem]
 }
 
+public protocol VideoFeedProviding: Sendable {
+    /// Returns the configured live video feeds in display priority order.
+    func feeds() async throws -> [VideoFeed]
+}
+
 // MARK: - Provider errors
 
 public enum ProviderError: Error, Sendable {

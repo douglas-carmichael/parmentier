@@ -14,35 +14,39 @@ struct TVDashboardView: View {
         ZStack {
             palette.background.ignoresSafeArea()
 
-            HStack(alignment: .top, spacing: 32) {
-                VStack(spacing: 32) {
+            VStack(spacing: 32) {
+                HStack(alignment: .top, spacing: 32) {
                     tileView(for: order[0], lang: lang)
+                        .frame(maxWidth: .infinity)
+                        .focusSection()
                     tileView(for: order[1], lang: lang)
-                }
-                .frame(maxWidth: .infinity)
-                .focusSection()
-
-                VStack(spacing: 32) {
+                        .frame(maxWidth: .infinity)
+                        .focusSection()
                     tileView(for: order[2], lang: lang)
-                    Spacer()
-                    Button {
-                        showSettings = true
-                    } label: {
-                        Label(
-                            env.settings.language == .french ? "Réglages" : "Settings",
-                            systemImage: "gearshape.fill"
-                        )
-                        .font(.system(size: 20, weight: .medium))
-                    }
+                        .frame(maxWidth: .infinity)
+                        .focusSection()
                 }
-                .frame(maxWidth: .infinity)
-                .focusSection()
-
-                VStack(spacing: 32) {
+                HStack(alignment: .top, spacing: 32) {
                     tileView(for: order[3], lang: lang)
+                        .frame(maxWidth: .infinity)
+                        .focusSection()
                     tileView(for: order[4], lang: lang)
+                        .frame(maxWidth: .infinity)
+                        .focusSection()
+                    tileView(for: order[5], lang: lang)
+                        .frame(maxWidth: .infinity)
+                        .focusSection()
                 }
-                .frame(maxWidth: .infinity)
+
+                Button {
+                    showSettings = true
+                } label: {
+                    Label(
+                        env.settings.language == .french ? "Réglages" : "Settings",
+                        systemImage: "gearshape.fill"
+                    )
+                    .font(.system(size: 20, weight: .medium))
+                }
                 .focusSection()
             }
             .padding(60)
@@ -79,6 +83,12 @@ struct TVDashboardView: View {
             EventsTile(events: env.events, language: lang)
         case .homework:
             HomeworkTile(items: env.homework, language: lang)
+        case .video:
+            VideoTile(
+                feed: env.videoFeeds.first,
+                language: lang,
+                muteForAnnouncement: env.center.isPlaying
+            )
         }
     }
 }
