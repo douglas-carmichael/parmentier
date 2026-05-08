@@ -112,7 +112,7 @@ public struct AppSettings: Codable {
         ecoleDirectePasswordRef: ""
     )
 
-    private static let defaultsKey = "centralcomputer.settings.v1"
+    private static let defaultsKey = "parmentier.settings.v1"
 
     public static func load() -> AppSettings {
         guard let data = UserDefaults.standard.data(forKey: defaultsKey),
