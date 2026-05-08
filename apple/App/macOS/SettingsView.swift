@@ -57,6 +57,22 @@ private struct GeneralTab: View {
 
             Toggle(UIStrings.doNotDisturb(lang), isOn: $settings.doNotDisturb)
             Toggle(lang == .french ? "Afficher les secondes" : "Show seconds", isOn: $settings.showSeconds)
+
+            Divider()
+
+            HStack {
+                Text(lang == .french ? "Disposition des tuiles" : "Tile layout")
+                Spacer()
+                Button(lang == .french ? "Réinitialiser" : "Reset") {
+                    settings.tileOrder = TileKind.defaultOrder
+                }
+                .disabled(settings.tileOrder == TileKind.defaultOrder)
+            }
+            Text(lang == .french
+                 ? "Glissez les tuiles sur le tableau de bord pour les réorganiser."
+                 : "Drag tiles on the dashboard to rearrange them.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
         .padding()
     }

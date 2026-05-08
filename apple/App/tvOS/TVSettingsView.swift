@@ -91,6 +91,37 @@ struct TVSettingsView: View {
                 Text(lang == .french ? "Devoirs" : "Homework")
                     .font(.headline)
             }
+
+            Section {
+                ForEach(Array(env.settings.tileOrder.enumerated()), id: \.element) { index, kind in
+                    Button {
+                        guard index > 0 else { return }
+                        withAnimation { env.settings.tileOrder.swapAt(index, index - 1) }
+                    } label: {
+                        HStack(spacing: 14) {
+                            Image(systemName: kind.icon)
+                                .font(.body)
+                                .frame(width: 32)
+                            Text(kind.displayName(lang))
+                                .font(.title3)
+                            Spacer()
+                            if index > 0 {
+                                Image(systemName: "arrow.up")
+                                    .font(.body)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .disabled(index == 0)
+                }
+                Button(lang == .french ? "Réinitialiser la disposition" : "Reset layout") {
+                    env.settings.tileOrder = TileKind.defaultOrder
+                }
+                .disabled(env.settings.tileOrder == TileKind.defaultOrder)
+            } header: {
+                Text(lang == .french ? "Disposition des tuiles" : "Tile layout")
+                    .font(.headline)
+            }
         }
     }
 }

@@ -38,6 +38,7 @@ public struct AppSettings: Codable {
     public var weatherSource: WeatherSource
     public var calendarSource: CalendarSource
     public var homeworkSource: HomeworkSource
+    public var tileOrder: [TileKind]
     public var ecoleDirecteUsername: String
     public var ecoleDirectePasswordRef: String  // keychain key (placeholder)
 
@@ -51,6 +52,7 @@ public struct AppSettings: Codable {
         weatherSource: WeatherSource,
         calendarSource: CalendarSource,
         homeworkSource: HomeworkSource,
+        tileOrder: [TileKind] = TileKind.defaultOrder,
         ecoleDirecteUsername: String,
         ecoleDirectePasswordRef: String
     ) {
@@ -63,6 +65,7 @@ public struct AppSettings: Codable {
         self.weatherSource = weatherSource
         self.calendarSource = calendarSource
         self.homeworkSource = homeworkSource
+        self.tileOrder = tileOrder
         self.ecoleDirecteUsername = ecoleDirecteUsername
         self.ecoleDirectePasswordRef = ecoleDirectePasswordRef
     }
@@ -78,6 +81,8 @@ public struct AppSettings: Codable {
         weatherSource = try c.decode(WeatherSource.self, forKey: .weatherSource)
         calendarSource = try c.decode(CalendarSource.self, forKey: .calendarSource)
         homeworkSource = try c.decode(HomeworkSource.self, forKey: .homeworkSource)
+        let decoded = try c.decodeIfPresent([TileKind].self, forKey: .tileOrder) ?? TileKind.defaultOrder
+        tileOrder = decoded.count == TileKind.allCases.count ? decoded : TileKind.defaultOrder
         ecoleDirecteUsername = try c.decode(String.self, forKey: .ecoleDirecteUsername)
         ecoleDirectePasswordRef = try c.decode(String.self, forKey: .ecoleDirectePasswordRef)
     }

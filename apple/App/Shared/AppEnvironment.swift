@@ -35,6 +35,9 @@ public final class AppEnvironment: ObservableObject {
     private let homeworkProvider: any HomeworkProviding
     #if os(macOS)
     private var relayServer: CalendarRelayServer?
+    private var settingsRelay: SettingsRelayServer?
+    #else
+    private var settingsClient: SettingsRelayClient?
     #endif
 
     public init() {
@@ -69,6 +72,26 @@ public final class AppEnvironment: ObservableObject {
             server.start()
             relayServer = server
         }
+        let relay = SettingsRelayServer()
+        relay.onTileOrderReceived = { [weak self] order in
+            Task { @MainActor in
+                guard order != self?.settings.tileOrder else { return }
+                self?.settings.tileOrder = order
+            }
+        }
+        relay.start()
+        relay.publish(settings.tileOrder)
+        settingsRelay = relay
+        #else
+        let client = SettingsRelayClient()
+        client.onTileOrderReceived = { [weak self] order in
+            Task { @MainActor in
+                guard order != self?.settings.tileOrder else { return }
+                self?.settings.tileOrder = order
+            }
+        }
+        client.start()
+        settingsClient = client
         #endif
     }
 
@@ -78,6 +101,9 @@ public final class AppEnvironment: ObservableObject {
         clockTimer?.invalidate()
         #if os(macOS)
         relayServer?.stop()
+        settingsRelay?.stop()
+        #else
+        settingsClient?.stop()
         #endif
     }
 
@@ -109,6 +135,11 @@ public final class AppEnvironment: ObservableObject {
         center.language = settings.language
         let code = settings.language == .french ? "fr" : "en"
         UserDefaults.standard.set([code], forKey: "AppleLanguages")
+        #if os(macOS)
+        settingsRelay?.publish(settings.tileOrder)
+        #else
+        settingsClient?.publish(settings.tileOrder)
+        #endif
     }
 
     private func center_weather() -> any WeatherProviding { weatherProvider }
