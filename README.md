@@ -1,17 +1,20 @@
-# PROJET D'ORDINATEUR CENTRAL
-> Système d'horloge inteligente automatique
+# Parmentier
 
-## Historique
-###### Je souhaite créer un système pouvant être affiché sur un écran d'une Raspbery Pi.
-###### Le but du système est d'avoir un canvas totalement automatique affichant l'heure actuelle, les actualités météo, les prochains devoirs Ecole Directe ect, les prochains évennements...
-###### L'horloge sera reliée à une enceinte, donc je souhaite que le système parle toutes les demi-heures de 7h à 23h en ennonçant les dernières informations à jour, et pourquoi pas des petites phrases d'accompagnement.
+A bilingual (FR/EN) ambient dashboard for macOS and tvOS that announces the
+time, weather, schedule, and homework throughout the day with hybrid audio
+(bundled MP3 jingles + AVSpeechSynthesizer TTS).
 
-## Features
-- :blue_square: Annonce sonore automatique.
-- :blue_square: Affichage des informations dynamiquement.
-- :blue_square: Mode ne pas déranger.
-- :blue_square: Alarme personnalisée.
-- :blue_square: Mode nuit (éco)
+Named after Antoine-Augustin Parmentier (1737–1813), the French agronomist
+who fed France's young by championing the humble potato when nobody trusted
+it.
 
-## Contributeurs
-- Patate Douce 👑
+## Repository
+
+The Apple SwiftUI implementation lives in [`apple/`](./apple/) — see its
+README for build instructions and architecture.
+
+## Origins
+
+Parmentier is the SwiftUI rewrite of *Projet d'Ordinateur Central*, a
+JavaScript/canvas web app that prototyped the half-hour announcement system
+on a Raspberry Pi. Same idea, now native, modular, and dual-platform.

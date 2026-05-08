@@ -1,0 +1,236 @@
+name: Parmentier
+options:
+  bundleIdPrefix: net.dcarmichael.parmentier
+  deploymentTarget:
+    macOS: "14.0"
+    tvOS: "17.0"
+  developmentLanguage: fr
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "0.4.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: "-"
+    GENERATE_INFOPLIST_FILE: YES
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: NO
+    GCC_TREAT_WARNINGS_AS_ERRORS: NO
+
+schemes:
+  Parmentier:
+    build:
+      targets:
+        Parmentier: all
+    run:
+      config: Debug
+      executable: Parmentier
+    test:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+  ParmentierTV:
+    build:
+      targets:
+        ParmentierTV: all
+    run:
+      config: Debug
+      executable: ParmentierTV
+    test:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+
+targets:
+
+  # ============================================================
+  # PCore — shared models, protocols, utilities (multi-platform)
+  # ============================================================
+  PCore:
+    type: framework
+    platform: [macOS, tvOS]
+    sources:
+      - path: Modules/PCore/Sources/PCore
+    settings:
+      base:
+        DEFINES_MODULE: YES
+
+  # ============================================================
+  # PAudio — MP3 playback + TTS (multi-platform)
+  # ============================================================
+  PAudio:
+    type: framework
+    platform: [macOS, tvOS]
+    sources:
+      - path: Modules/PAudio/Sources/PAudio
+    dependencies:
+      - target: PCore_${platform}
+    settings:
+      base:
+        DEFINES_MODULE: YES
+
+  # ============================================================
+  # PWeather — WeatherKit + Mock (multi-platform)
+  # ============================================================
+  PWeather:
+    type: framework
+    platform: [macOS, tvOS]
+    sources:
+      - path: Modules/PWeather/Sources/PWeather
+    dependencies:
+      - target: PCore_${platform}
+      - sdk: WeatherKit.framework
+      - sdk: CoreLocation.framework
+    settings:
+      base:
+        DEFINES_MODULE: YES
+
+  # ============================================================
+  # PCalendar — EventKit (macOS only) + Mock (multi-platform)
+  # On tvOS the EventKitCalendarProvider source is #if'd out.
+  # ============================================================
+  PCalendar:
+    type: framework
+    platform: [macOS, tvOS]
+    sources:
+      - path: Modules/PCalendar/Sources/PCalendar
+    dependencies:
+      - target: PCore_${platform}
+      - sdk: EventKit.framework
+        platforms: [macOS]
+    settings:
+      base:
+        DEFINES_MODULE: YES
+
+  # ============================================================
+  # PHomework — multi-platform
+  # ============================================================
+  PHomework:
+    type: framework
+    platform: [macOS, tvOS]
+    sources:
+      - path: Modules/PHomework/Sources/PHomework
+    dependencies:
+      - target: PCore_${platform}
+    settings:
+      base:
+        DEFINES_MODULE: YES
+
+  # ============================================================
+  # PScheduler — multi-platform
+  # ============================================================
+  PScheduler:
+    type: framework
+    platform: [macOS, tvOS]
+    sources:
+      - path: Modules/PScheduler/Sources/PScheduler
+    dependencies:
+      - target: PCore_${platform}
+      - target: PAudio_${platform}
+    settings:
+      base:
+        DEFINES_MODULE: YES
+
+  # ============================================================
+  # PDashboardUI — SwiftUI tiles (multi-platform)
+  # ============================================================
+  PDashboardUI:
+    type: framework
+    platform: [macOS, tvOS]
+    sources:
+      - path: Modules/PDashboardUI/Sources/PDashboardUI
+    dependencies:
+      - target: PCore_${platform}
+    settings:
+      base:
+        DEFINES_MODULE: YES
+
+  # ============================================================
+  # Parmentier — macOS app
+  # ============================================================
+  Parmentier:
+    type: application
+    platform: macOS
+    sources:
+      - path: App/Shared
+      - path: App/macOS
+      - path: Resources/Sounds
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: PCore_macOS
+      - target: PAudio_macOS
+      - target: PWeather_macOS
+      - target: PCalendar_macOS
+      - target: PHomework_macOS
+      - target: PScheduler_macOS
+      - target: PDashboardUI_macOS
+    info:
+      path: App/macOS/Info.plist
+      properties:
+        CFBundleDisplayName: Parmentier
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.utilities
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        NSHumanReadableCopyright: "© 2026 Douglas Carmichael"
+        NSCalendarsUsageDescription: "Pour afficher les prochains événements de votre calendrier."
+        NSCalendarsFullAccessUsageDescription: "Pour afficher les prochains événements de votre calendrier."
+        NSLocationWhenInUseUsageDescription: "Pour récupérer la météo locale via WeatherKit."
+        NSPrincipalClass: NSApplication
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: net.dcarmichael.parmentier
+        PRODUCT_NAME: Parmentier
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+        COMBINE_HIDPI_IMAGES: YES
+      configs:
+        Debug:
+          ENABLE_HARDENED_RUNTIME: NO
+          CODE_SIGN_ENTITLEMENTS: App/macOS/Parmentier.Debug.entitlements
+        Release:
+          ENABLE_HARDENED_RUNTIME: YES
+          CODE_SIGN_ENTITLEMENTS: App/macOS/Parmentier.entitlements
+
+  # ============================================================
+  # ParmentierTV — tvOS app
+  # ============================================================
+  ParmentierTV:
+    type: application
+    platform: tvOS
+    sources:
+      - path: App/Shared
+      - path: App/tvOS
+      - path: Resources/Sounds
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: PCore_tvOS
+      - target: PAudio_tvOS
+      - target: PWeather_tvOS
+      - target: PCalendar_tvOS
+      - target: PHomework_tvOS
+      - target: PScheduler_tvOS
+      - target: PDashboardUI_tvOS
+    info:
+      path: App/tvOS/Info.plist
+      properties:
+        CFBundleDisplayName: Parmentier
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSLocationWhenInUseUsageDescription: "Pour récupérer la météo locale via WeatherKit."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: net.dcarmichael.parmentier.tv
+        PRODUCT_NAME: ParmentierTV
+        TVOS_DEPLOYMENT_TARGET: "17.0"
+        TARGETED_DEVICE_FAMILY: "3"
