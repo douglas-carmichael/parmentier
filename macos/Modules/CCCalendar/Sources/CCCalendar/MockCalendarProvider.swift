@@ -69,27 +69,31 @@ public final class LocalNetworkCalendarReader: CalendarProviding, @unchecked Sen
         self.browser = browser
     }
 
+    private final class OnceGuard: @unchecked Sendable {
+        var resumed = false
+    }
+
     private func fetchData(from endpoint: NWEndpoint) async throws -> Data {
         try await withCheckedThrowingContinuation { cont in
             let conn = NWConnection(to: endpoint, using: .tcp)
-            var resumed = false
+            let once = OnceGuard()
             conn.stateUpdateHandler = { state in
                 switch state {
                 case .ready:
                     conn.receiveMessage { data, _, _, error in
-                        guard !resumed else { return }
-                        resumed = true
+                        guard !once.resumed else { return }
+                        once.resumed = true
                         if let error { cont.resume(throwing: error) }
                         else { cont.resume(returning: data ?? Data()) }
                         conn.cancel()
                     }
                 case .failed(let error):
-                    guard !resumed else { return }
-                    resumed = true
+                    guard !once.resumed else { return }
+                    once.resumed = true
                     cont.resume(throwing: error)
                 case .cancelled:
-                    guard !resumed else { return }
-                    resumed = true
+                    guard !once.resumed else { return }
+                    once.resumed = true
                     cont.resume(returning: Data())
                 default: break
                 }
