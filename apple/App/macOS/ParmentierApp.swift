@@ -11,7 +11,7 @@ struct ParmentierApp: App {
     }
 
     var body: some Scene {
-        WindowGroup("Parmentier") {
+        Window("Parmentier", id: "dashboard") {
             DashboardView()
                 .environmentObject(env)
                 .frame(minWidth: 1200, minHeight: 700)
@@ -20,6 +20,11 @@ struct ParmentierApp: App {
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
+        .commands {
+            CommandGroup(replacing: .undoRedo) {}
+            CommandGroup(replacing: .pasteboard) {}
+            CommandGroup(replacing: .textEditing) {}
+        }
 
         Settings {
             SettingsView()
