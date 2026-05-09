@@ -210,6 +210,7 @@ targets:
         PRODUCT_NAME: Parmentier
         MACOSX_DEPLOYMENT_TARGET: "14.0"
         COMBINE_HIDPI_IMAGES: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       configs:
         Debug:
           ENABLE_HARDENED_RUNTIME: NO
@@ -230,6 +231,8 @@ targets:
       - path: Resources/Sounds
         type: folder
         buildPhase: resources
+      - path: Parmentier/Resources/Assets.xcassets
+      - path: Parmentier/Resources/TVAssets.xcassets
     dependencies:
       - target: PCore_tvOS
       - target: PAudio_tvOS
@@ -252,3 +255,4 @@ targets:
         PRODUCT_NAME: ParmentierTV
         TVOS_DEPLOYMENT_TARGET: "17.0"
         TARGETED_DEVICE_FAMILY: "3"
+        ASSETCATALOG_COMPILER_APPICON_NAME: Parmentier
