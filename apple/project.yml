@@ -181,6 +181,7 @@ targets:
       - path: Resources/Sounds
         type: folder
         buildPhase: resources
+      - path: Parmentier/Resources/Assets.xcassets
     dependencies:
       - target: PCore_macOS
       - target: PAudio_macOS
