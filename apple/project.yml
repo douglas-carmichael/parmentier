@@ -231,7 +231,6 @@ targets:
       - path: Resources/Sounds
         type: folder
         buildPhase: resources
-      - path: Parmentier/Resources/Assets.xcassets
       - path: Parmentier/Resources/TVAssets.xcassets
     dependencies:
       - target: PCore_tvOS
