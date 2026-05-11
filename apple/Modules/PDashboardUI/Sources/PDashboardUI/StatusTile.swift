@@ -56,11 +56,15 @@ public struct StatusTile: View {
                         .foregroundStyle(palette.secondary)
                 }
                 #if os(tvOS)
-                Button(action: onAnnounceNow) {
-                    Label(UIStrings.playNow(language), systemImage: "play.fill")
-                        .font(.system(size: buttonSize, weight: .semibold))
+                HStack(spacing: 8) {
+                    Image(systemName: isPlaying ? "waveform" : "playpause.circle.fill")
+                        .font(.system(size: isPlaying ? buttonSize : buttonSize + 4))
+                    Text(isPlaying
+                         ? (language == .french ? "En cours…" : "Playing…")
+                         : (language == .french ? "Pour annoncer" : "To announce"))
                 }
-                .disabled(isPlaying)
+                .font(.system(size: buttonSize, weight: .semibold))
+                .foregroundStyle(isPlaying ? palette.accent : palette.secondary)
                 #else
                 Button(action: onAnnounceNow) {
                     Label(UIStrings.playNow(language), systemImage: "play.fill")
