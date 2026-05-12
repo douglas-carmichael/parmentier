@@ -8,9 +8,15 @@ Named after Antoine-Augustin Parmentier (1737–1813), the French agronomist
 who fed France's young by championing the humble potato when nobody trusted
 it.
 
-## Screenshot
+## Screenshots
 
-![Parmentier dashboard](apple/docs/screenshot.png)
+### Français
+
+![Tableau de bord Parmentier (FR)](apple/docs/screenshot_fr.png)
+
+### English
+
+![Parmentier dashboard (EN)](apple/docs/screenshot_en.png)
 
 ## Repository
 
