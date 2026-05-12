@@ -12,12 +12,12 @@ it.
 
 <table>
   <tr>
-    <td align="center"><strong>Français</strong></td>
     <td align="center"><strong>English</strong></td>
+    <td align="center"><strong>Français</strong></td>
   </tr>
   <tr>
-    <td><img src="apple/docs/screenshot_fr.png" alt="Tableau de bord Parmentier (FR)"></td>
     <td><img src="apple/docs/screenshot_en.png" alt="Parmentier dashboard (EN)"></td>
+    <td><img src="apple/docs/screenshot_fr.png" alt="Tableau de bord Parmentier (FR)"></td>
   </tr>
 </table>
 
