@@ -10,13 +10,16 @@ it.
 
 ## Screenshots
 
-### Français
-
-![Tableau de bord Parmentier (FR)](apple/docs/screenshot_fr.png)
-
-### English
-
-![Parmentier dashboard (EN)](apple/docs/screenshot_en.png)
+<table>
+  <tr>
+    <td align="center"><strong>Français</strong></td>
+    <td align="center"><strong>English</strong></td>
+  </tr>
+  <tr>
+    <td><img src="apple/docs/screenshot_fr.png" alt="Tableau de bord Parmentier (FR)"></td>
+    <td><img src="apple/docs/screenshot_en.png" alt="Parmentier dashboard (EN)"></td>
+  </tr>
+</table>
 
 ## Repository
 
@@ -28,3 +31,8 @@ README for build instructions and architecture.
 Parmentier is the SwiftUI rewrite of *Projet d'Ordinateur Central*, a
 JavaScript/canvas web app that prototyped the half-hour announcement system
 on a Raspberry Pi. Same idea, now native, modular, and dual-platform.
+
+## Credits
+
+- **Original developer:** Amaury Crocquefer &lt;amaury@crocque.fr&gt; — [lapatatedouce59/centralComputer](https://github.com/lapatatedouce59/centralComputer)
+- **macOS / tvOS port:** Douglas Carmichael &lt;dcarmich@dcarmichael.net&gt;
