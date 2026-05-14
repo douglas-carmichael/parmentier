@@ -151,6 +151,36 @@ struct TVSettingsView: View {
             }
 
             Section {
+                Picker(selection: $env.settings.rssSource) {
+                    ForEach(AppSettings.RSSSource.allCases) { s in
+                        Text(s.displayName)
+                            .font(.title3)
+                            .tag(s)
+                    }
+                } label: {
+                    Text("Source")
+                        .font(.title3)
+                }
+                if env.settings.rssSource == .live {
+                    LabeledContent {
+                        Text(env.settings.rssFeedURL.isEmpty
+                             ? (lang == .french ? "Configurer depuis le Mac" : "Configure from Mac")
+                             : env.settings.rssFeedURL)
+                            .font(.system(.callout, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    } label: {
+                        Text("URL")
+                            .font(.title3)
+                    }
+                }
+            } header: {
+                Text(lang == .french ? "RSS" : "RSS")
+                    .font(.headline)
+            }
+
+            Section {
                 ForEach(TileKind.allCases) { kind in
                     Toggle(isOn: Binding(
                         get: { env.settings.tileOrder.contains(kind) },

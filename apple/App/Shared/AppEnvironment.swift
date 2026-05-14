@@ -8,6 +8,7 @@ import PCalendar
 import PHomework
 import PScheduler
 import PVideo
+import PRSS
 
 /// Top-level dependency container. Constructs all providers and the
 /// announcement orchestrator. Swap concrete implementations here to use
@@ -27,6 +28,7 @@ public final class AppEnvironment: ObservableObject {
     @Published public private(set) var events: [CalendarEvent] = []
     @Published public private(set) var homework: [HomeworkItem] = []
     @Published public private(set) var videoFeeds: [VideoFeed] = []
+    @Published public private(set) var rssFeed: RSSFeed?
     @Published public private(set) var now: Date = Date()
 
     private var cancellables = Set<AnyCancellable>()
@@ -37,6 +39,7 @@ public final class AppEnvironment: ObservableObject {
     private let calendarProvider: any CalendarProviding
     private let homeworkProvider: any HomeworkProviding
     private var videoProvider: any VideoFeedProviding
+    private var rssProvider: any RSSProviding
     #if os(macOS)
     private var relayServer: CalendarRelayServer?
     private var settingsRelay: SettingsRelayServer?
@@ -53,10 +56,12 @@ public final class AppEnvironment: ObservableObject {
         let calendar = AppEnvironment.makeCalendar(settings: settings)
         let homework = AppEnvironment.makeHomework(settings: settings)
         let video = AppEnvironment.makeVideo(settings: settings)
+        let rss = AppEnvironment.makeRSS(settings: settings)
         self.weatherProvider = weather
         self.calendarProvider = calendar
         self.homeworkProvider = homework
         self.videoProvider = video
+        self.rssProvider = rss
 
         self.center = AnnouncementCenter(
             policy: settings.policy,
@@ -117,13 +122,15 @@ public final class AppEnvironment: ObservableObject {
         async let ev = (try? center_calendar().events(from: Date(), until: Date().addingTimeInterval(60*60*24*3))) ?? []
         async let hw = (try? center_homework().pendingHomework(from: Date())) ?? []
         async let vf = (try? videoProvider.feeds()) ?? []
+        async let rf = (try? rssProvider.fetchFeed()) ?? nil
 
-        let (c, t, e, h, v) = await (cw, tw, ev, hw, vf)
+        let (c, t, e, h, v, r) = await (cw, tw, ev, hw, vf, rf)
         self.currentWeather = c
         self.tomorrowWeather = t
         self.events = e
         self.homework = h
         self.videoFeeds = v
+        self.rssFeed = r
 
         #if os(macOS)
         relayServer?.publish(e)
@@ -138,6 +145,7 @@ public final class AppEnvironment: ObservableObject {
         let code = settings.language == .french ? "fr" : "en"
         UserDefaults.standard.set([code], forKey: "AppleLanguages")
         videoProvider = AppEnvironment.makeVideo(settings: settings)
+        rssProvider = AppEnvironment.makeRSS(settings: settings)
         Task { await refresh() }
         if !isApplyingRemoteSettings {
             #if os(macOS)
@@ -153,7 +161,8 @@ public final class AppEnvironment: ObservableObject {
             tileOrder: settings.tileOrder,
             language: settings.language,
             showSeconds: settings.showSeconds,
-            videoFeeds: settings.videoFeeds
+            videoFeeds: settings.videoFeeds,
+            rssFeedURL: settings.rssFeedURL
         )
     }
 
@@ -165,6 +174,9 @@ public final class AppEnvironment: ObservableObject {
         updated.language = synced.language
         updated.showSeconds = synced.showSeconds
         updated.videoFeeds = synced.videoFeeds
+        if !synced.rssFeedURL.isEmpty {
+            updated.rssFeedURL = synced.rssFeedURL
+        }
         settings = updated
         isApplyingRemoteSettings = false
     }
@@ -234,5 +246,17 @@ public final class AppEnvironment: ObservableObject {
             return MockVideoFeedProvider()
         }
         return ConfiguredVideoFeedProvider(settings.videoFeeds)
+    }
+
+    static func makeRSS(settings: AppSettings) -> any RSSProviding {
+        switch settings.rssSource {
+        case .mock:
+            return MockRSSProvider(language: settings.language)
+        case .live:
+            if let url = URL(string: settings.rssFeedURL), !settings.rssFeedURL.isEmpty {
+                return URLSessionRSSProvider(url: url)
+            }
+            return MockRSSProvider(language: settings.language)
+        }
     }
 }

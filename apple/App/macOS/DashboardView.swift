@@ -103,6 +103,8 @@ struct DashboardView: View {
                 language: lang,
                 muteForAnnouncement: env.center.isPlaying
             )
+        case .rss:
+            RSSTile(feed: env.rssFeed, language: lang)
         }
     }
 

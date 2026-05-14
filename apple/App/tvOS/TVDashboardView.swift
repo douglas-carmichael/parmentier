@@ -115,6 +115,10 @@ struct TVDashboardView: View {
                     muteForAnnouncement: env.center.isPlaying
                 )
             }
+        case .rss:
+            focusableTile(.rss) {
+                RSSTile(feed: env.rssFeed, language: lang)
+            }
         }
     }
 

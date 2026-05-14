@@ -28,6 +28,13 @@ public struct AppSettings: Codable {
             switch self { case .mock: return "Mock"; case .ecoleDirecte: return "Ecole Directe" }
         }
     }
+    public enum RSSSource: String, Codable, CaseIterable, Identifiable {
+        case mock, live
+        public var id: String { rawValue }
+        public var displayName: String {
+            switch self { case .mock: return "Mock"; case .live: return "Live" }
+        }
+    }
 
     public var language: AppLanguage
     public var doNotDisturb: Bool
@@ -42,6 +49,8 @@ public struct AppSettings: Codable {
     public var ecoleDirecteUsername: String
     public var ecoleDirectePasswordRef: String  // keychain key (placeholder)
     public var videoFeeds: [VideoFeed]
+    public var rssSource: RSSSource
+    public var rssFeedURL: String
 
     public init(
         language: AppLanguage,
@@ -56,7 +65,9 @@ public struct AppSettings: Codable {
         tileOrder: [TileKind] = TileKind.defaultOrder,
         ecoleDirecteUsername: String,
         ecoleDirectePasswordRef: String,
-        videoFeeds: [VideoFeed] = []
+        videoFeeds: [VideoFeed] = [],
+        rssSource: RSSSource = .mock,
+        rssFeedURL: String = ""
     ) {
         self.language = language
         self.doNotDisturb = doNotDisturb
@@ -71,6 +82,8 @@ public struct AppSettings: Codable {
         self.ecoleDirecteUsername = ecoleDirecteUsername
         self.ecoleDirectePasswordRef = ecoleDirectePasswordRef
         self.videoFeeds = videoFeeds
+        self.rssSource = rssSource
+        self.rssFeedURL = rssFeedURL
     }
 
     public init(from decoder: Decoder) throws {
@@ -92,6 +105,8 @@ public struct AppSettings: Codable {
         ecoleDirecteUsername = try c.decode(String.self, forKey: .ecoleDirecteUsername)
         ecoleDirectePasswordRef = try c.decode(String.self, forKey: .ecoleDirectePasswordRef)
         videoFeeds = try c.decodeIfPresent([VideoFeed].self, forKey: .videoFeeds) ?? []
+        rssSource = try c.decodeIfPresent(RSSSource.self, forKey: .rssSource) ?? .mock
+        rssFeedURL = try c.decodeIfPresent(String.self, forKey: .rssFeedURL) ?? ""
     }
 
     public var policy: AnnouncementPolicy {

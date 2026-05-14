@@ -155,6 +155,20 @@ targets:
         DEFINES_MODULE: YES
 
   # ============================================================
+  # PRSS — RSS/Atom fetch + parse + Mock (multi-platform)
+  # ============================================================
+  PRSS:
+    type: framework
+    platform: [macOS, tvOS]
+    sources:
+      - path: Modules/PRSS/Sources/PRSS
+    dependencies:
+      - target: PCore_${platform}
+    settings:
+      base:
+        DEFINES_MODULE: YES
+
+  # ============================================================
   # PDashboardUI — SwiftUI tiles (multi-platform)
   # ============================================================
   PDashboardUI:
@@ -190,6 +204,7 @@ targets:
       - target: PHomework_macOS
       - target: PScheduler_macOS
       - target: PVideo_macOS
+      - target: PRSS_macOS
       - target: PDashboardUI_macOS
     info:
       path: App/macOS/Info.plist
@@ -240,6 +255,7 @@ targets:
       - target: PHomework_tvOS
       - target: PScheduler_tvOS
       - target: PVideo_tvOS
+      - target: PRSS_tvOS
       - target: PDashboardUI_tvOS
     info:
       path: App/tvOS/Info.plist

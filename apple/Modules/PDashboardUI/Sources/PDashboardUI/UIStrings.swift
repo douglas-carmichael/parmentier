@@ -22,4 +22,6 @@ public enum UIStrings {
     public static func dueTomorrow(_ lang: AppLanguage) -> String { lang == .french ? "Pour demain" : "Due tomorrow" }
     public static func dueOn(_ date: String, _ lang: AppLanguage) -> String { lang == .french ? "Pour le \(date)" : "Due \(date)" }
     public static func at(_ time: String, _ lang: AppLanguage) -> String { lang == .french ? "à \(time)" : "at \(time)" }
+    public static func news(_ lang: AppLanguage) -> String { lang == .french ? "Actualités" : "News" }
+    public static func noNews(_ lang: AppLanguage) -> String { lang == .french ? "Aucune actualité." : "No news." }
 }

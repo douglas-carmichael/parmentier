@@ -7,16 +7,18 @@ struct SyncedSettings: Codable, Equatable {
     var language: AppLanguage
     var showSeconds: Bool
     var videoFeeds: [VideoFeed] = []
+    var rssFeedURL: String = ""
 
     enum CodingKeys: String, CodingKey {
-        case tileOrder, language, showSeconds, videoFeeds
+        case tileOrder, language, showSeconds, videoFeeds, rssFeedURL
     }
 
-    init(tileOrder: [TileKind], language: AppLanguage, showSeconds: Bool, videoFeeds: [VideoFeed] = []) {
+    init(tileOrder: [TileKind], language: AppLanguage, showSeconds: Bool, videoFeeds: [VideoFeed] = [], rssFeedURL: String = "") {
         self.tileOrder = tileOrder
         self.language = language
         self.showSeconds = showSeconds
         self.videoFeeds = videoFeeds
+        self.rssFeedURL = rssFeedURL
     }
 
     init(from decoder: Decoder) throws {
@@ -25,6 +27,7 @@ struct SyncedSettings: Codable, Equatable {
         language = try c.decode(AppLanguage.self, forKey: .language)
         showSeconds = try c.decode(Bool.self, forKey: .showSeconds)
         videoFeeds = try c.decodeIfPresent([VideoFeed].self, forKey: .videoFeeds) ?? []
+        rssFeedURL = try c.decodeIfPresent(String.self, forKey: .rssFeedURL) ?? ""
     }
 }
 

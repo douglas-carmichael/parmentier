@@ -24,6 +24,9 @@ struct SettingsView: View {
 
             VideoTab(settings: $env.settings, lang: lang)
                 .tabItem { Label(lang == .french ? "Vidéo" : "Video", systemImage: "play.rectangle") }
+
+            RSSTab(settings: $env.settings, lang: lang)
+                .tabItem { Label(lang == .french ? "RSS" : "RSS", systemImage: "newspaper") }
         }
         .frame(width: 460)
         .background(WindowShadowRemover())
@@ -235,6 +238,43 @@ private struct VideoFeedRow: View {
         case .school:  return lang == .french ? "École" : "School"
         case .ambient: return lang == .french ? "Ambiance" : "Ambient"
         }
+    }
+}
+
+// MARK: - RSS
+
+private struct RSSTab: View {
+    @Binding var settings: AppSettings
+    let lang: AppLanguage
+
+    var body: some View {
+        Form {
+            Picker("Source", selection: $settings.rssSource) {
+                ForEach(AppSettings.RSSSource.allCases) { s in
+                    Text(s.displayName).tag(s)
+                }
+            }
+            if settings.rssSource == .live {
+                TextField("URL", text: $settings.rssFeedURL,
+                          prompt: Text(lang == .french
+                                       ? "Collez l'URL d'un flux RSS"
+                                       : "Paste an RSS feed URL"))
+                    .textFieldStyle(.roundedBorder)
+                    .font(.system(.callout, design: .monospaced))
+                if !settings.rssFeedURL.isEmpty,
+                   URL(string: settings.rssFeedURL) == nil {
+                    Text(lang == .french ? "URL invalide" : "Invalid URL")
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
+                Text(lang == .french
+                     ? "Aucun flux par défaut n'est fourni : entrez celui de votre choix."
+                     : "No default feed is bundled — enter one of your choosing.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding()
     }
 }
 

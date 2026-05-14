@@ -26,6 +26,12 @@ public protocol VideoFeedProviding: Sendable {
     func feeds() async throws -> [VideoFeed]
 }
 
+public protocol RSSProviding: Sendable {
+    /// Fetches and parses the configured RSS/Atom feed. Items are returned
+    /// newest-first; implementations may cap the count.
+    func fetchFeed() async throws -> RSSFeed
+}
+
 // MARK: - Provider errors
 
 public enum ProviderError: Error, Sendable {
