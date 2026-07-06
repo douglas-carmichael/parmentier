@@ -19,7 +19,8 @@ struct ParmentierApp: App {
                 .onDisappear { env.shutdown() }
         }
         .windowStyle(.hiddenTitleBar)
-        .windowResizability(.contentSize)
+        .defaultSize(width: 1440, height: 900)
+        .windowResizability(.contentMinSize)
         .commands {
             CommandGroup(replacing: .undoRedo) {}
             CommandGroup(replacing: .pasteboard) {}
