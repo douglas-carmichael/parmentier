@@ -6,13 +6,24 @@ struct DashboardView: View {
     @EnvironmentObject var env: AppEnvironment
     @Environment(\.palette) private var palette
     @State private var dropTargetIndex: Int?
+    @State private var tileToRemove: TileKind?
 
     private var order: [TileKind] { env.settings.tileOrder }
+
+    /// Tiles not currently shown — offered in the "add tile" context menu.
+    private var addableTiles: [TileKind] {
+        TileKind.allCases.filter { !order.contains($0) }
+    }
 
     var body: some View {
         let lang = env.settings.language
         ZStack {
-            palette.background.ignoresSafeArea()
+            // The background fills the whole window and sits beneath the grid,
+            // so a secondary (two-finger) click on any vacant area — including
+            // the space below the last row — surfaces the "add tile" menu.
+            palette.background
+                .ignoresSafeArea()
+                .contextMenu { addTileMenu(lang: lang) }
             if order.isEmpty {
                 emptyState(lang: lang)
             } else {
@@ -28,6 +39,50 @@ struct DashboardView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .confirmationDialog(
+            removeConfirmationTitle(for: tileToRemove, lang: lang),
+            isPresented: Binding(
+                get: { tileToRemove != nil },
+                set: { if !$0 { tileToRemove = nil } }
+            ),
+            presenting: tileToRemove
+        ) { kind in
+            Button(role: .destructive) {
+                removeTile(kind)
+            } label: {
+                Text(lang == .french ? "Retirer" : "Remove")
+            }
+            Button(role: .cancel) {
+                tileToRemove = nil
+            } label: {
+                Text(lang == .french ? "Annuler" : "Cancel")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func addTileMenu(lang: AppLanguage) -> some View {
+        if addableTiles.isEmpty {
+            Text(lang == .french ? "Toutes les tuiles sont affichées" : "All tiles are shown")
+        } else {
+            Section(lang == .french ? "Ajouter une tuile" : "Add a tile") {
+                ForEach(addableTiles) { kind in
+                    Button {
+                        addTile(kind)
+                    } label: {
+                        Label(kind.displayName(lang), systemImage: kind.icon)
+                    }
+                }
+            }
+        }
+    }
+
+    private func removeConfirmationTitle(for kind: TileKind?, lang: AppLanguage) -> String {
+        guard let kind else { return "" }
+        let name = kind.displayName(lang)
+        return lang == .french
+            ? "Retirer la tuile « \(name) » ?"
+            : "Remove the “\(name)” tile?"
     }
 
     @ViewBuilder
@@ -57,6 +112,16 @@ struct DashboardView: View {
                     .opacity(dropTargetIndex == index ? 1 : 0)
             )
             .draggable(kind.rawValue)
+            .contextMenu {
+                Button(role: .destructive) {
+                    tileToRemove = kind
+                } label: {
+                    Label(
+                        lang == .french ? "Retirer cette tuile" : "Remove this tile",
+                        systemImage: "trash"
+                    )
+                }
+            }
             .dropDestination(for: String.self) { items, _ in
                 guard let dropped = items.first,
                       let droppedKind = TileKind(rawValue: dropped),
@@ -114,5 +179,23 @@ struct DashboardView: View {
               let indexB = newOrder.firstIndex(of: b) else { return }
         newOrder.swapAt(indexA, indexB)
         env.settings.tileOrder = newOrder
+    }
+
+    private func addTile(_ kind: TileKind) {
+        var newOrder = env.settings.tileOrder
+        guard !newOrder.contains(kind) else { return }
+        newOrder.append(kind)
+        withAnimation(.easeInOut(duration: 0.25)) {
+            env.settings.tileOrder = newOrder
+        }
+    }
+
+    private func removeTile(_ kind: TileKind) {
+        var newOrder = env.settings.tileOrder
+        newOrder.removeAll { $0 == kind }
+        withAnimation(.easeInOut(duration: 0.25)) {
+            env.settings.tileOrder = newOrder
+        }
+        tileToRemove = nil
     }
 }
